@@ -15,20 +15,32 @@ use pyo3::prelude::*;
 use rayon::prelude::*;
 
 #[pyclass]
-#[derive(Clone, Default)]
+#[derive(Clone)]
 pub struct OneVsThree {
     pub disable_progress_bar: bool,
     pub log_dir: Option<String>,
+    pub length: u8,
+}
+
+impl Default for OneVsThree {
+    fn default() -> Self {
+        Self {
+            disable_progress_bar: false,
+            log_dir: None,
+            length: 8,
+        }
+    }
 }
 
 #[pymethods]
 impl OneVsThree {
     #[new]
-    #[pyo3(signature = (*, disable_progress_bar=false, log_dir=None))]
-    const fn new(disable_progress_bar: bool, log_dir: Option<String>) -> Self {
+    #[pyo3(signature = (*, disable_progress_bar=false, log_dir=None, length=8))]
+    const fn new(disable_progress_bar: bool, log_dir: Option<String>, length: u8) -> Self {
         Self {
             disable_progress_bar,
             log_dir,
+            length,
         }
     }
 
@@ -159,7 +171,11 @@ impl OneVsThree {
             new_challenger_agent(&challenger_player_ids)?,
             new_champion_agent(&champion_player_ids)?,
         ];
-        let batch_game = BatchGame::tenhou_hanchan(self.disable_progress_bar);
+        let batch_game = BatchGame {
+            length: self.length,
+            init_scores: [25000; 4],
+            disable_progress_bar: self.disable_progress_bar,
+        };
 
         let mut challenger_idx = 0;
         let mut champion_idx = 0;
